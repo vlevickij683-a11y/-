@@ -4,6 +4,8 @@ on:
   workflow_dispatch:
   push:
     branches: [ "main" ]
+    paths-ignore:
+      - "apk/**"
   pull_request:
     branches: [ "main" ]
 
@@ -30,14 +32,20 @@ jobs:
         gradle-version: '8.9'
     - name: Extract Android project
       run: unzip PAWN_DOOM_Android.zip -d android-project
+    - name: Package V2 game in Android project
+      run: |
+        unzip -q PAWN_DOOM_V2.zip -d android-v2
+        rm -r android-project/app/src/main/assets
+        cp -R android-v2/PAWN_DOOM_V2/. android-project/app/src/main/assets/
+        cp android/MainActivity.java android-project/app/src/main/java/com/crona/pawndoom/MainActivity.java
     - name: Build debug APK
       run: gradle --project-dir android-project :app:assembleDebug
     - name: Save APK in repository folder
       run: |
         mkdir -p apk
-        cp android-project/app/build/outputs/apk/debug/app-debug.apk apk/PAWN-DOOM-debug.apk
+        cp android-project/app/build/outputs/apk/debug/app-debug.apk apk/PAWN-DOOM-V2.apk
     - name: Upload APK
       uses: actions/upload-artifact@v4
       with:
-        name: PAWN-DOOM-APK
-        path: apk/PAWN-DOOM-debug.apk
+        name: PAWN-DOOM-V2-APK
+        path: apk/PAWN-DOOM-V2.apk
